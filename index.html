@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>מחשבון הגנה קתודית ואנודות הקרבה (MTO) — מתקני התפלה SWRO, רציפי נמל, צנרת גז תת-ימית וקווי מים טמונים | CathPro</title>
+  <meta name="description" content="מחשבון הנדסי לחישוב כמויות אנודות הקרבה ו-ICCP לפי תקני DNV-RP-B401, EN 12496, ASTM B843 ו-API RP 651 עבור מי מזרח הים התיכון (מליחות ~39 PSU, ρ = 19.2 Ω·cm), תאי שאיבת מי ים למתקני התפלה SWRO, כלונסאות נמל וקווי מים וגז טמונים.">
+  <link rel="canonical" href="https://dongdongddd2.github.io/cathodic-protection-calculator-he/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "מחשבון הגנה קתודית ואנודות הקרבה MTO (DNV-RP-B401 / EN 12496 / ASTM B843)",
+    "inLanguage": "he",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --navy: #0a1b30;
+      --navy-2: #153359;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --target-size: 28px;
+      --radius: 10px;
+    }
+    @media (pointer: coarse) { :root { --target-size: 44px; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: "Arial Hebrew", "Noto Sans Hebrew", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; overflow-wrap: break-word; }
+    :where(a, code) { overflow-wrap: anywhere; }
+    h1, h2, h3 { text-wrap: balance; margin-top: 0; }
+    p, li { text-wrap: pretty; }
+    :where(button, select, input, .btn) { min-block-size: var(--target-size); font-size: 1rem; font-family: inherit; }
+    .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #f8fafc; padding: 1.5rem 1rem 1.7rem; border-bottom: 3px solid #38bdf8; }
+    .wrap { max-inline-size: 1280px; margin-inline: auto; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; margin-block-end: 1rem; }
+    .badge-row, .nav-links { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .chip { font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(125, 211, 252, 0.35); color: #bae6fd; }
+    .nav-links a { color: #e2e8f0; text-decoration: none; font-size: 0.85rem; padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); display: inline-flex; align-items: center; }
+    .nav-links a.wa-top { background: #16a34a; border-color: #22c55e; color: #fff; font-weight: 700; }
+    .hero h1 { font-size: clamp(1.34rem, 2.4vw, 1.98rem); line-height: 1.3; margin-block-end: 0.55rem; }
+    .hero p { color: #cbd5e1; max-inline-size: 980px; margin-block: 0 0.85rem; font-size: 0.95rem; }
+    .scope-banner { background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(125, 211, 252, 0.35); border-inline-start: 4px solid #38bdf8; padding: 0.75rem 0.95rem; border-radius: 8px; font-size: 0.84rem; color: #e2e8f0; }
+    .scope-banner a { color: #7dd3fc; font-weight: 600; }
+    main { padding: 1.25rem 1rem 2.5rem; }
+    .preset-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-block-end: 1.2rem; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.6rem; }
+    .preset-btn { text-align: start; background: #f8fafc; border: 1.5px solid var(--line); border-radius: 8px; padding: 0.65rem 0.8rem; cursor: pointer; }
+    .preset-btn strong { display: block; font-size: 0.88rem; color: var(--ink); margin-block-end: 0.2rem; }
+    .preset-btn span { display: block; font-size: 0.77rem; color: var(--muted); }
+    .preset-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    @media (min-width: 980px) { .grid-main { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem; }
+    .card h2 { font-size: 1.08rem; margin-block-end: 0.85rem; padding-block-end: 0.5rem; border-block-end: 1px solid #e2e8f0; }
+    fieldset { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem; margin: 0 0 0.9rem; min-inline-size: 0; }
+    legend { font-size: 0.82rem; font-weight: 700; color: var(--navy-2); padding-inline: 0.35rem; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.7rem; }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 0; }
+    .field label { font-size: 0.83rem; font-weight: 600; color: #1e293b; }
+    .field input, .field select { inline-size: 100%; padding: 0.48rem 0.6rem; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: var(--ink); }
+    .field small { font-size: 0.74rem; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-block-end: 1rem; }
+    .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem; background: #f8fafc; }
+    .kpi.gov { background: var(--green-soft); border-color: #86efac; border-inline-start: 4px solid var(--green); }
+    .kpi-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 1.38rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-block: 0.2rem; direction: ltr; text-align: right; }
+    .kpi-sub { font-size: 0.78rem; color: #334155; }
+    .audit-note { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem 0.95rem; font-size: 0.85rem; margin-block-end: 1rem; }
+    .cta-panel { background: #f0fdf4; border: 1.5px solid #22c55e; border-radius: var(--radius); padding: 1rem; margin-block-end: 1.1rem; }
+    .cta-panel h3 { font-size: 1.02rem; color: #14532d; margin-block-end: 0.35rem; }
+    .cta-panel p { font-size: 0.86rem; color: #166534; margin-block: 0 0.75rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.6rem 1rem; border-radius: 7px; font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+    .btn-wa { background: #15803d; color: #fff; flex: 1 1 250px; }
+    .btn-dark { background: var(--navy); color: #fff; flex: 1 1 190px; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #94a3b8; flex: 1 1 150px; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; border: 1px solid var(--line); border-radius: 8px; }
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      --label-2: "תפקיד ותיאור";
+      --label-3: "מידות";
+      --label-4: "משקל ברוטו ליחידה";
+      --label-5: "קיבולת (kAh)";
+    }
+    caption { text-align: start; padding: 0.65rem 0.8rem; font-weight: 700; background: #f8fafc; border-block-end: 1px solid var(--line); }
+    thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--navy); color: #fff; }
+    th, td { padding: 0.6rem 0.75rem; text-align: start; border-block-end: 1px solid #e2e8f0; }
+    tbody th { position: sticky; inset-inline-start: 0; background: #fff; font-weight: 700; direction: ltr; }
+    tbody tr.active-tr th, tbody tr.active-tr td { background: #e0f2fe; }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin: 0.65rem; border: 1px solid var(--line); border-radius: 8px; }
+      tbody th { position: static; background: #f1f5f9; border-radius: 8px 8px 0 0; }
+      td::before { font-weight: 700; color: var(--muted); }
+      td:nth-child(2)::before { content: var(--label-2) ": "; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; }
+    }
+    .footer-links { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: space-between; }
+    .footer-links a { color: #0369a1; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="badge-row">
+          <span class="chip">DNV-RP-B401 · EN 12496 · DNV-RP-F103 · ASTM B843 · API RP 651</span>
+          <span class="chip">מתקני התפלה SWRO · רציפי נמל חיפה/אשדוד · אסדות גז וקווי מים</span>
+        </div>
+        <nav class="nav-links" aria-label="קישורים טכניים CathPro">
+          <a href="https://dongdongddd2.github.io/">כל מחשבוני ההגנה הקתודית</a>
+          <a href="https://www.cathprocp.com/aluminum-sacrificial-anodes.html">אנודות אלומיניום</a>
+          <a href="https://www.cathprocp.com/prepackaged-magnesium-anodes.html">אנודות מגנזיום</a>
+          <a href="https://www.cathprocp.com/mmo-titanium-ribbon-anode.html">סרט טיטניום MMO</a>
+          <a id="waTopBtn" class="wa-top" href="https://wa.me/8615978781890?text=Hello%20CathPro%2C%20please%20quote%20cathodic%20protection%20anodes%20MTO">WhatsApp +86 159 7878 1890</a>
+        </nav>
+      </div>
+      <h1>מחשבון הגנה קתודית ואנודות הקרבה (MTO): שאיבת מי ים להתפלה SWRO, רציפי נמל, צנרת גז תת-ימית וקווי מים טמונים</h1>
+      <p>חישוב כמויות הנדסי כפול (מאזן מטען פאראדיי + התנגדות פיזור H.B. Dwight במי מזרח הים התיכון בעלי מליחות גבוהה ~39 PSU, &rho; &approx; 19.2 &Omega;&middot;cm): תאי שאיבה ומסננים במתקני התפלה SWRO ותחנות כוח, כלונסאות פלדה ושיגומים בנמלים (EN 12496), צנרת גז תת-ימית (DNV-RP-F103) וקווי מים וגז טמונים בקרקע (ASTM B843).</p>
+      <div class="scope-banner">
+        <strong>היקף תעודת DNV TAS0000505 ובסיס משקל ברוטו ליחידה:</strong> תעודת אישור הדגם של DNV מספר <code>TAS0000505</code> (<a href="https://approvalfinder.dnv.com/api/approval/document?id=TAS0000505" target="_blank" rel="noopener">אימות באתר DNV Approval Finder</a>) <strong>מכסה את חומר סגסוגת האלומיניום HYAL Al-Zn-In בלבד</strong> (<em>covers HYAL alloy material only</em>); הגיאומטריה הסופית של היציקה, ליבת הפלדה וההתקנה נבחנות בנפרד. כל המשקלים בטבלת ה-MTO מייצגים <strong>משקל ברוטו מלא ליחידה מורכבת (kg)</strong> בארגזי דיקט ללא צורך באיוד (&le; 1,500 kg ברוטו לארגז).
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="preset-box" aria-label="תבניות פרויקטים אופייניים">
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" data-preset="swro_intake" aria-pressed="true">
+          <strong>1. תאי שאיבת מי ים ומסננים למתקן התפלה SWRO / תחנת כוח</strong>
+          <span>2,200 מ"ר פלדה טבולה · ים תיכון &rho; = 19.2 &Omega;&middot;cm · 5 שנים · CP-AF-21</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="port_quay" aria-pressed="false">
+          <strong>2. כלונסאות ושיגומי פלדה ברציף נמל (חיפה / אשדוד — EN 12496)</strong>
+          <span>6,400 מ"ר פלדה במי ים · &rho; = 19.5 &Omega;&middot;cm · 30 שנה · Stand-Off CP-AS-114</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="subsea_gas" aria-pressed="false">
+          <strong>3. צנרת גז תת-ימית קוטר 16 אינץ' במזרח הים התיכון (DNV-RP-F103)</strong>
+          <span>3,900 מ"ר צינור 3LPP · 25 שנה · אנודת צמיד Bracelet CP-AB-16IN</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="water_pipe" aria-pressed="false">
+          <strong>4. קו הולכת מים / גז מפלדה טמון בקרקע (ASTM B843)</strong>
+          <span>1,750 מ"ר צינור מצופה · קרקע &rho; = 2,400 &Omega;&middot;cm · 20 שנה · PKG-HP-32D5</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <form id="heForm" class="card" onsubmit="return false;">
+        <h2>1. נתוני המבנה ותנאי הסביבה (מי ים / קרקע)</h2>
+        <fieldset>
+          <legend>שטח פלדה, מקדם פגמי ציפוי והתנגדות סגולית</legend>
+          <div class="field-grid">
+            <div class="field" style="grid-column: 1 / -1">
+              <label for="heSku">דגם אנודה CathPro</label>
+              <select id="heSku">
+                <option value="CP-AF-21" selected>CP-AF-21 — אנודת אלומיניום שטוחה לשאיבת מי ים SWRO (23.07 kg ברוטו · 41.2 kAh)</option>
+                <option value="CP-AS-114">CP-AS-114 — אנודת Stand-Off לכלונסאות נמל וים (121.0 kg ברוטו · 228.0 kAh)</option>
+                <option value="CP-AB-16IN">CP-AB-16IN — אנודת צמיד תת-ימית 16&quot; HYAL (96.0 kg ברוטו · 178.0 kAh)</option>
+                <option value="PKG-HP-32D5">PKG-HP-32D5 — אנודת מגנזיום 32 ליב' M1C ארוזה (33.6 kg ברוטו · 15.95 kAh)</option>
+                <option value="MMO-RIB-12.7">MMO-RIB-12.7 — סרט טיטניום MMO לתחתית מכלים גליל 152 מ' (7.8 kg ברוטו)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="heArea">שטח פלדה להגנה A (מ"ר)</label>
+              <input id="heArea" type="number" min="10" max="200000" step="50" value="2200">
+            </div>
+            <div class="field">
+              <label for="heFc">מקדם פגמי ציפוי ממוצע f_c (%)</label>
+              <input id="heFc" type="number" min="0.5" max="100" step="0.5" value="25">
+            </div>
+            <div class="field">
+              <label for="heJ">צפיפות זרם לפלדה חשופה (mA/m²)</label>
+              <input id="heJ" type="number" min="10" max="260" step="1" value="120">
+              <small>שאיבת מי ים 120 · נמל 85 · קרקע 18 mA/m²</small>
+            </div>
+            <div class="field">
+              <label for="heRho">התנגדות סגולית &rho; (&Omega;&middot;cm)</label>
+              <input id="heRho" type="number" min="18" max="25000" step="0.5" value="19.2">
+              <small>מזרח ים תיכון ~19.2 · קרקע 600-4500</small>
+            </div>
+            <div class="field">
+              <label for="heLife">אורך חיי תכן (שנים)</label>
+              <input id="heLife" type="number" min="1" max="40" step="0.5" value="5">
+            </div>
+            <div class="field">
+              <label for="hePort">נמל יעד (CIF / FOB)</label>
+              <select id="hePort">
+                <option value="CIF Haifa / Ashdod Port" selected>CIF נמל חיפה / נמל אשדוד (Haifa / Ashdod)</option>
+                <option value="CIF Limassol / Piraeus (East Med)">CIF לימסול / פיראוס (East Med)</option>
+                <option value="FOB Qingdao Port, China">FOB נמל צ'ינגדאו, סין (Qingdao)</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="card" aria-labelledby="heResH">
+        <h2 id="heResH">2. תוצאות התכן ההנדסי וכתב כמויות MTO (משקל ברוטו)</h2>
+        <div class="kpi-grid">
+          <div class="kpi gov">
+            <div class="kpi-lbl">כמות אנודות נדרשת</div>
+            <div class="kpi-val" id="hek1V">—</div>
+            <div class="kpi-sub" id="hek1S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">משקל משלוח כולל (ברוטו)</div>
+            <div class="kpi-val" id="hek2V">—</div>
+            <div class="kpi-sub" id="hek2S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">זרם ממוצע ומטען כולל</div>
+            <div class="kpi-val" id="hek3V">—</div>
+            <div class="kpi-sub" id="hek3S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">התנגדות Dwight וזרם ליחידה</div>
+            <div class="kpi-val" id="hek4V">—</div>
+            <div class="kpi-sub" id="hek4S">—</div>
+          </div>
+        </div>
+
+        <div class="audit-note" id="heAudit"></div>
+
+        <div class="cta-panel">
+          <h3>3. בקשת הצעת מחיר ישירה מהמפעל (לחיצה אחת ל-WhatsApp עם פירוט MTO)</h3>
+          <p id="heCtaTxt"></p>
+          <div class="btn-row">
+            <a id="heWaBtn" class="btn btn-wa" href="https://wa.me/8615978781890?text=Hello" target="_blank" rel="noopener">הצעת מחיר ב-WhatsApp (+86 159 7878 1890)</a>
+            <a id="heSpecBtn" class="btn btn-dark" href="https://www.cathprocp.com/aluminum-sacrificial-anodes.html" target="_blank" rel="noopener">דף נתונים טכני (Datasheet)</a>
+            <button type="button" id="heCsvBtn" class="btn btn-outline">הורדת טבלת MTO (.CSV)</button>
+            <a id="heMailBtn" class="btn btn-outline" href="mailto:sales@cathprocp.com">שליחת דוא&quot;ל</a>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="heCap" class="table-wrapper">
+          <table>
+            <caption id="heCap">4. מפרט אנודות CathPro למתקני התפלה, נמלים, צנרת ימית וקווי מים (משקל ברוטו ליחידה)</caption>
+            <thead>
+              <tr>
+                <th scope="col">מק&quot;ט SKU</th>
+                <th scope="col">תפקיד ותיאור</th>
+                <th scope="col">מידות נומינליות</th>
+                <th scope="col">משקל ברוטו ליחידה</th>
+                <th scope="col">קיבולת</th>
+              </tr>
+            </thead>
+            <tbody id="heBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer-links">
+      <div>CathPro (Jiaozuo Huayu Magnesium Co., Ltd.) · בית יציקה ישיר לאנודות אלומיניום HYAL, מגנזיום ואבץ · Supplier לאנודות טיטניום MMO</div>
+      <div>
+        <a href="https://www.cathprocp.com/aluminum-sacrificial-anodes.html">אנודות אלומיניום</a> ·
+        <a href="https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html">אנודות צמיד תת-ימיות</a> ·
+        <a href="https://www.cathprocp.com/prepackaged-magnesium-anodes.html">אנודות מגנזיום</a> ·
+        <a href="https://www.cathprocp.com/mmo-titanium-ribbon-anode.html">סרט טיטניום MMO</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const MODELS = [{"sku": "CP-AF-21", "cat": "PORT", "name": "אנודת אלומיניום HYAL שטוחה (Flush-Mount) לתאי שאיבת מי ים במתקני התפלה SWRO ותחנות כוח (EN 12496 / DNV-RP-B401)", "role": "Manufacturer (בית יציקה ישיר)", "dims": "1000 × 120 × 65 mm", "gross_kg": 23.07, "kah": 41.2, "L_m": 1.0, "r_m": 0.056, "dv": 0.25, "url": "https://www.cathprocp.com/aluminum-sacrificial-anodes.html"}, {"sku": "CP-AS-114", "cat": "PORT", "name": "אנודת אלומיניום HYAL מסוג Stand-Off לכלונסאות פלדה ושיגומים ברציפי נמל חיפה/אשדוד ואסדות ים תיכון (EN 12496 / DNV-RP-B401)", "role": "Manufacturer (בית יציקה ישיר)", "dims": "1500 × (148+178) × 170 mm", "gross_kg": 121.0, "kah": 228.0, "L_m": 1.5, "r_m": 0.104, "dv": 0.25, "url": "https://www.cathprocp.com/aluminum-sacrificial-anodes.html"}, {"sku": "CP-AB-16IN", "cat": "SUBSEA", "name": "אנודת צמיד תת-ימית (Bracelet) קוטר 16 אינץ' מאלומיניום HYAL לצנרת גז תת-ימית במזרח הים התיכון (DNV-RP-F103)", "role": "Manufacturer (בית יציקה ישיר)", "dims": "ID 406 mm × L 600 × t 52 mm", "gross_kg": 96.0, "kah": 178.0, "L_m": 0.6, "r_m": 0.255, "dv": 0.25, "url": "https://www.cathprocp.com/offshore-pipeline-bracelet-anodes.html"}, {"sku": "PKG-HP-32D5", "cat": "SOIL", "name": "אנודת מגנזיום פוטנציאל גבוה M1C במשקל 32 ליברות ארוזה מראש בשק מילוי לקווי מים וגז טמונים בקרקע (ASTM B843 / ISO 15589-1)", "role": "Manufacturer (בית יציקה ישיר)", "dims": "130 × 135 × 535 mm (כולל שק Backfill)", "gross_kg": 33.6, "kah": 15.95, "L_m": 0.75, "r_m": 0.105, "dv": 0.9, "url": "https://www.cathprocp.com/models/hp-32d5-magnesium-anode.html"}, {"sku": "MMO-RIB-12.7", "cat": "ICCP", "name": "סרט טיטניום מצופה MMO (12.7×0.6 מ\"מ × גליל 152 מ') להגנה קתודית בזרם מאולץ ICCP לתחתית מכלי דלק ומים (API RP 651)", "role": "Supplier (אספקת חבילת פרויקט מתועדת)", "dims": "12.7 × 0.6 mm × 152 m / גליל", "gross_kg": 7.8, "kah": 1330.0, "L_m": 152.0, "r_m": 0.004, "dv": 3.5, "url": "https://www.cathprocp.com/mmo-titanium-ribbon-anode.html"}];
+    const PRESETS = {
+      swro_intake: { sku: "CP-AF-21",    area: 2200, fc: 25,  j: 120, rho: 19.2, life: 5 },
+      port_quay:   { sku: "CP-AS-114",   area: 6400, fc: 18,  j: 85,  rho: 19.5, life: 30 },
+      subsea_gas:  { sku: "CP-AB-16IN",  area: 3900, fc: 3.5, j: 70,  rho: 19.2, life: 25 },
+      water_pipe:  { sku: "PKG-HP-32D5", area: 1750, fc: 3.5, j: 18,  rho: 2400, life: 20 }
+    };
+    let lastHe = null;
+
+    function recalcHe() {
+      const sku = document.getElementById("heSku").value;
+      const A = Math.max(10, Number(document.getElementById("heArea").value) || 1000);
+      const fc = Math.min(1, Math.max(0.005, (Number(document.getElementById("heFc").value) || 18) / 100));
+      const j = Math.max(5, Number(document.getElementById("heJ").value) || 85);
+      const rho = Math.max(18, Number(document.getElementById("heRho").value) || 19.2);
+      const yr = Math.max(0.5, Number(document.getElementById("heLife").value) || 25);
+      const port = document.getElementById("hePort").value;
+
+      const m = MODELS.find(x => x.sku === sku) || MODELS[0];
+      const uf = m.cat === "SUBSEA" ? 0.80 : (m.cat === "ICCP" ? 1.0 : 0.85);
+      const iMean = (A * fc * j) / 1000;
+      const qKah = iMean * yr * 8.766;
+      const nMass = Math.ceil(qKah / (m.kah * uf));
+
+      const rhoM = rho / 100;
+      const rDw = (rhoM / (2 * Math.PI * m.L_m)) * (Math.log((4 * m.L_m) / m.r_m) - 1);
+      const iUnit = m.cat === "ICCP" ? 6.08 : (m.dv / Math.max(0.015, rDw));
+      const nDw = Math.ceil((iMean * 1.30) / Math.max(0.005, iUnit));
+      const nGov = Math.max(1, nMass, nDw);
+
+      const unitWord = m.sku.startsWith("MMO-RIB") ? "גלילים" : "יח'";
+      const totGross = nGov * m.gross_kg;
+      const crates = Math.max(1, Math.ceil(totGross / 1500));
+
+      document.getElementById("hek1V").textContent = `${nGov.toLocaleString("en-US")} ${unitWord}`;
+      document.getElementById("hek1S").textContent = nDw > nMass ? `נקבע לפי זרם Dwight (${nDw} > ${nMass})` : `נקבע לפי מטען פאראדיי (${nMass} >= ${nDw})`;
+      document.getElementById("hek2V").textContent = `${totGross.toLocaleString("en-US", {maximumFractionDigits: 1})} kg`;
+      document.getElementById("hek2S").textContent = `ליחידה: ${m.gross_kg} kg ברוטו · ${crates} ארגזים (<=1,500 kg)`;
+      document.getElementById("hek3V").textContent = `${iMean.toFixed(2)} A`;
+      document.getElementById("hek3S").textContent = `${qKah.toFixed(1)} kAh לאורך ${yr} שנים`;
+      document.getElementById("hek4V").textContent = `${rDw.toFixed(2)} Ω`;
+      document.getElementById("hek4S").textContent = `${iUnit.toFixed(2)} A / יחידה`;
+
+      document.getElementById("heAudit").innerHTML =
+        `<strong>אימות הנדסי:</strong> דגם נבחר <strong>${m.sku}</strong> (${m.name}) &mdash; ` +
+        `משקל ברוטו ליחידה: <strong>${m.gross_kg} kg</strong>, משקל משלוח ברוטו כולל: <strong>${totGross.toFixed(1)} kg</strong> ארוז ב-${crates} ארגזי דיקט ללא איוד.`;
+
+      document.getElementById("heBody").innerHTML = MODELS.map(x => `
+        <tr class="${x.sku === m.sku ? 'active-tr' : ''}">
+          <th scope="row"><a href="${x.url}" target="_blank" rel="noopener">${x.sku}</a></th>
+          <td><strong>${x.role}</strong><br><span style="color:#475569;font-size:0.79rem">${x.name}</span></td>
+          <td style="direction:ltr;text-align:right">${x.dims}</td>
+          <td style="direction:ltr;text-align:right"><strong>${x.gross_kg.toFixed(2)} kg</strong></td>
+          <td style="direction:ltr;text-align:right">${x.kah.toFixed(2)} kAh</td>
+        </tr>
+      `).join("");
+
+      const msg = `Hello CathPro, please quote direct foundry MTO (${A} m2 steel, rho=${rho} Ohm-cm, ${yr} yrs): ${m.sku} x ${nGov} units (Total shipment gross weight: ${totGross.toFixed(1)} kg in ${crates} fumigation-free plywood crates <=1,500 kg). Delivery: ${port}.`;
+      document.getElementById("heCtaTxt").textContent = msg;
+      const wa = `https://wa.me/8615978781890?text=${encodeURIComponent(msg)}`;
+      document.getElementById("heWaBtn").href = wa;
+      document.getElementById("waTopBtn").href = wa;
+      document.getElementById("heSpecBtn").href = m.url;
+      document.getElementById("heMailBtn").href = `mailto:sales@cathprocp.com?subject=${encodeURIComponent('Cathodic Protection Anode MTO Inquiry - ' + m.sku)}&body=${encodeURIComponent(msg)}`;
+
+      lastHe = { m, nGov, unitWord, totGross, crates, port };
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        document.getElementById("heSku").value = p.sku;
+        document.getElementById("heArea").value = p.area;
+        document.getElementById("heFc").value = p.fc;
+        document.getElementById("heJ").value = p.j;
+        document.getElementById("heRho").value = p.rho;
+        document.getElementById("heLife").value = p.life;
+        recalcHe();
+      });
+    });
+
+    document.getElementById("heForm").addEventListener("input", recalcHe);
+    document.getElementById("heForm").addEventListener("change", recalcHe);
+    document.getElementById("heCsvBtn").addEventListener("click", () => {
+      if (!lastHe) return;
+      const csv = [
+        "SKU,Description,Quantity,Unit_Gross_kg,Total_Gross_kg,Crates,Delivery",
+        `${lastHe.m.sku},"${lastHe.m.name}",${lastHe.nGov},${lastHe.m.gross_kg},${lastHe.totGross.toFixed(1)},${lastHe.crates},"${lastHe.port}"`
+      ].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `CathPro_EastMed_CP_MTO_${lastHe.m.sku}.csv`;
+      a.click();
+    });
+
+    recalcHe();
+  </script>
+</body>
+</html>
